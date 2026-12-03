@@ -1,0 +1,193 @@
+{
+  "maps": [
+    {
+      "id": "m8",
+      "edges": [
+        [
+          "clinic",
+          "junction",
+          "flat"
+        ],
+        [
+          "junction",
+          "lift",
+          "accessible"
+        ],
+        [
+          "lift",
+          "old-desk",
+          "flat"
+        ],
+        [
+          "junction",
+          "help",
+          "flat"
+        ]
+      ],
+      "valid": [
+        0,
+        120
+      ]
+    },
+    {
+      "id": "m9",
+      "edges": [
+        [
+          "clinic",
+          "junction",
+          "flat"
+        ],
+        [
+          "junction",
+          "stairs",
+          "stairs"
+        ],
+        [
+          "stairs",
+          "new-desk",
+          "flat"
+        ],
+        [
+          "junction",
+          "help",
+          "flat"
+        ],
+        [
+          "help",
+          "west-lift",
+          "accessible"
+        ],
+        [
+          "west-lift",
+          "new-desk",
+          "flat"
+        ]
+      ],
+      "valid": [
+        75,
+        400
+      ]
+    }
+  ],
+  "radios": [
+    {
+      "site": "junction",
+      "radio": "r21"
+    },
+    {
+      "site": "lift",
+      "radio": "r22"
+    },
+    {
+      "site": "stairs",
+      "radio": "r22"
+    },
+    {
+      "site": "help",
+      "radio": "r23"
+    }
+  ],
+  "sightings": [
+    {
+      "trip": "walk-82",
+      "map": "m8",
+      "at": 60,
+      "heard": [
+        [
+          "r21",
+          -75
+        ],
+        [
+          "r22",
+          -52
+        ]
+      ]
+    },
+    {
+      "trip": "walk-82",
+      "map": "m8",
+      "at": 83,
+      "heard": [
+        [
+          "r23",
+          -41
+        ],
+        [
+          "r22",
+          -74
+        ]
+      ]
+    }
+  ],
+  "gatewayReports": [
+    {
+      "radio": "r22",
+      "site": "stairs",
+      "kind": "ack",
+      "map": "m9"
+    },
+    {
+      "radio": "r22",
+      "site": "lift",
+      "kind": "field-scan",
+      "map": "m8"
+    },
+    {
+      "radio": "r23",
+      "site": "help",
+      "kind": "field-scan",
+      "map": "m9"
+    }
+  ],
+  "closures": [
+    {
+      "from": "junction",
+      "to": "lift",
+      "effective": [
+        64,
+        820
+      ]
+    }
+  ],
+  "trips": [
+    {
+      "trip": "walk-82",
+      "map": "m8",
+      "start": "clinic",
+      "target": "old-desk",
+      "access": "accessible",
+      "at": 58
+    },
+    {
+      "trip": "walk-91",
+      "map": "m9",
+      "start": "clinic",
+      "target": "new-desk",
+      "access": "foot",
+      "at": 80
+    }
+  ],
+  "checks": [
+    {
+      "site": "new-desk",
+      "map": "m9",
+      "visitable": true
+    },
+    {
+      "site": "west-lift",
+      "map": "m9",
+      "visitable": true
+    }
+  ],
+  "plans": [
+    {
+      "id": "m9",
+      "oldTarget": "old-desk",
+      "newTarget": "new-desk",
+      "transitionSites": [
+        "junction",
+        "help"
+      ]
+    }
+  ]
+}
