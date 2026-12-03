@@ -15,6 +15,8 @@ test('现场来件包含用于联调的字段关系', () => {
   assert.ok(input.maps[0].edges.some(edge => edge.includes('help')) && input.maps[1].edges.some(edge => edge.includes('help')));
   assert.ok(input.gatewayReports.some(a => input.gatewayReports.some(b => a.radio === b.radio && a.map !== b.map)));
   assert.ok(input.sightings[0].at < input.closures[0].effective[0] && input.sightings[1].at > input.closures[0].effective[0]);
+  assert.equal(new Set(input.clientWire.map(row=>row.client)).size,2);
+  assert.ok(input.fieldClosures.some(row=>row.kind==='reopened' && input.fieldClosures.some(close=>close.id===row.closes && close.sector===row.sector)));
 });
 
 test('消息保持资料顺序并原样送达本机接收端', async t => {

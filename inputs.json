@@ -189,5 +189,84 @@
         "help"
       ]
     }
+  ],
+  "clientWire": [
+    {
+      "kind": "issued",
+      "trip": "walk-82",
+      "client": "v1",
+      "bundle": "north-m8",
+      "reach": "help",
+      "sector": "north",
+      "at": 60
+    },
+    {
+      "kind": "change",
+      "trip": "walk-82",
+      "client": "v1",
+      "sector": "north",
+      "at": 83
+    },
+    {
+      "kind": "change",
+      "trip": "walk-91",
+      "client": "v2",
+      "sector": "south",
+      "at": 88
+    }
+  ],
+  "fieldClosures": [
+    {
+      "id": "close-N1",
+      "sector": "north",
+      "edge": [
+        "junction",
+        "lift"
+      ],
+      "at": 64,
+      "kind": "closed"
+    },
+    {
+      "id": "close-S1",
+      "sector": "south",
+      "edge": [
+        "help",
+        "west-lift"
+      ],
+      "at": 84,
+      "kind": "closed"
+    },
+    {
+      "id": "lift-N",
+      "closes": "close-N1",
+      "sector": "north",
+      "edge": [
+        "junction",
+        "lift"
+      ],
+      "at": 97,
+      "kind": "reopened"
+    }
+  ],
+  "approvals": [
+    {
+      "id": "desk-x",
+      "sector": "north",
+      "site": "help",
+      "canReceive": [
+        "v1",
+        "v2"
+      ],
+      "at": 73
+    },
+    {
+      "id": "desk-y",
+      "sector": "south",
+      "site": "stairs",
+      "canReceive": [
+        "v2"
+      ],
+      "at": 92
+    }
   ]
 }
