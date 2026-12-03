@@ -30,3 +30,48 @@
 发出控制或办理送达命令时使用 `op=command`，附请求 `id` 与业务 `data`。终端把收到的原命令写到标准输出，并回复同一 `id` 的 `kind=transport-ack`。该收讫回执仅表示终端收到字节。业务状态、动作结果或实物证明仍以对应现场来件为准。
 
 可把不同时间到达的记录放在一个文件的不同数据流中，也可为各设备进程提供不同资料文件。替身只交换所给来件，不推导设备动作或业务结果。基线测试会启动本机 TCP 及 HTTP。
+
+## 现场导诊服务
+
+`src/` 是不依赖第三方包的 Node.js 现场服务，按时基 `at`（相对演练时刻的秒数）做纯函数决策，便于按资料时序复现。
+
+- `src/domain.mjs`：纯领域逻辑——信标定位、BFS 路由与可达分量、现场关闭状态机、离线安全判断、网关覆盖闸门、平面有效时段。
+- `src/service.mjs`：`FieldService`，来件入库、联机/离线引导、前台接力、临时开放、管理视图与可追查审计。
+- `src/http-server.mjs`：手机侧与网关侧共用的 HTTP JSON 接口。
+- `src/peer-collector.mjs`：按 TCP 行 JSON 协议从设备替身分页 `poll` 来件、下发 `command`。
+- `bin/server.mjs`：启动入口，支持 `--seed` 灌基线、`--peer`/`--streams` 采集替身。
+
+### 关键现场规则
+
+- **定位只做集合推断**：同一广播覆盖两个邻近点时，强信号只证明在覆盖范围内；候选不唯一就返回 `relocalize`，`rssi` 仅留证。网关实测在播别的平面、且该广播在当前平面无落点的信号按越界覆盖剔除；跨平面公共点（如 `help`）保留本平面落点。
+- **旧行程承诺保留**：新计划到达不会假设手机已通过旧路口，也不会自动搬走旧目的地；只在 `plans.transitionSites` 批准的公共接续点，且设备观测、路口可达、覆盖确认都成立时才换线，返回 `transfer` 并带 `commitment`。
+- **无障碍承诺**：路由排除 `stairs`；电梯关闭导致无接续时返回 `assist`，指引到实际可达的 `help` 人工协助点。
+- **现场关闭是物理事实**：关闭状态按边存储并保留分区来源（相邻楼层可收到不同封路/恢复信息）；`reopened` 只对同地点、同关闭单、同分区的有效单据生效，否则拒收并入审计。
+- **新开路线覆盖闸门**：被换线计划引用的新平面，其路线途经信标点必须有 `field-scan` 实测确认；`ack` 新版但现场仍旧版的网关标记为 `quarantined`，相关路口隔离，不经过该处的路线照常服务。
+- **离线安全**：离线引导只依据已签发 `bundle` 与平面 `valid` 时段；bundle 之后可能发生的关闭一律视为不确定边，不得作为唯一出口，必要时返回 `offline-limit` 并告知人工接续方式，响应始终带 `publication`（发布号、分区、有效时段）。
+- **两类客户端**：v1 只收完整包，`change` 半包增补被记为待接力；v2 联机时按 `sector` 取修订。前台接力需地点经观测确认且匹配 `approvals`，跨区只能从确认的公共点接；撤回后用 `handoff/evaluate` 分辨 `awaiting-staff` 与 `route-available`，并保留上次受阻说明。
+- **审计**：每次来件入库与每个决策都写追加式审计，决策带 `basis` 依据快照（观测、关闭、网关证据、来源偏移），用 `auditId` 串联。
+
+### HTTP 接口
+
+| 方法与路径 | 用途 |
+| --- | --- |
+| `POST /ingest` | 接收 `{stream, record}` 来件（与 `device-feed send` 同路径），202 采纳、422 拒收 |
+| `POST /guidance` | 联机引导，决策为 `continue`/`transfer`/`assist`/`relocalize` |
+| `POST /offline-guidance` | 离线引导，带 `publication` 与不确定边说明 |
+| `POST /relay` | 前台办理有地点约束的接力 |
+| `POST /handoff/evaluate` | 临时调整撤回后分辨等待人工或可继续 |
+| `POST /areas/open` | 凭可证实证据临时开放区域 |
+| `GET /publications` | 每个在用发布支撑的客户端、分区、有效范围 |
+| `GET /gateways` | 网关签收版本、现场实测版本与隔离路口 |
+| `GET /trip/:id` | 找回行程，含接力状态与上次受阻说明 |
+| `GET /audit?type=&trip=&limit=` | 可追查审计查询 |
+
+### 运行示例
+
+    node bin/server.mjs --http 8080 --seed inputs.json
+    node tools/split-fixture.mjs inputs.json .tmp/fixtures
+    node tools/fixture-peer.mjs .tmp/fixtures/gateway.json 8123
+    node bin/server.mjs --http 8081 --peer tcp://127.0.0.1:8123
+
+`npm test` 包含领域单元测试、HTTP 端到端（两类手机端协议）与双 TCP 替身联调（手机侧 + 网关侧，含分页重连与命令收讫）。

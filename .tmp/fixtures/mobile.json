@@ -1,0 +1,77 @@
+{
+  "sightings": [
+    {
+      "trip": "walk-82",
+      "map": "m8",
+      "at": 60,
+      "heard": [
+        [
+          "r21",
+          -75
+        ],
+        [
+          "r22",
+          -52
+        ]
+      ]
+    },
+    {
+      "trip": "walk-82",
+      "map": "m8",
+      "at": 83,
+      "heard": [
+        [
+          "r23",
+          -41
+        ],
+        [
+          "r22",
+          -74
+        ]
+      ]
+    }
+  ],
+  "trips": [
+    {
+      "trip": "walk-82",
+      "map": "m8",
+      "start": "clinic",
+      "target": "old-desk",
+      "access": "accessible",
+      "at": 58
+    },
+    {
+      "trip": "walk-91",
+      "map": "m9",
+      "start": "clinic",
+      "target": "new-desk",
+      "access": "foot",
+      "at": 80
+    }
+  ],
+  "clientWire": [
+    {
+      "kind": "issued",
+      "trip": "walk-82",
+      "client": "v1",
+      "bundle": "north-m8",
+      "reach": "help",
+      "sector": "north",
+      "at": 60
+    },
+    {
+      "kind": "change",
+      "trip": "walk-82",
+      "client": "v1",
+      "sector": "north",
+      "at": 83
+    },
+    {
+      "kind": "change",
+      "trip": "walk-91",
+      "client": "v2",
+      "sector": "south",
+      "at": 88
+    }
+  ]
+}
